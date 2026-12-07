@@ -2,6 +2,7 @@
 #include <format>
 #include <iostream>
 #include "hash.hpp"
+#include <cmath>
 
 #define HASH_SIZE 7
 #define POWER 31
@@ -20,6 +21,23 @@ Hash::Hash(unsigned int size)
     this->nodeVec = new Node *[this->hashSize] {};
 }
 
+Hash::~Hash()
+{
+    for (size_t i = 0; i < this->getSize(); ++i)
+    {
+        Node *currentNode = this->nodeVec[i];
+
+        while (currentNode != nullptr)
+        {
+            Node *next = currentNode->next;
+            delete currentNode;
+            currentNode = next;
+        }
+    }
+
+    delete[] this->nodeVec;
+}
+
 unsigned int Hash::hornerStrHash(string str) const
 {
     unsigned int hash = 0;
@@ -28,6 +46,29 @@ unsigned int Hash::hornerStrHash(string str) const
         hash = (hash * POWER + (unsigned char)str[p]) % this->hashSize;
 
     return hash;
+}
+
+vector<Node> Hash::getElements()
+{
+    if (this->getAmount() == 0)
+        return vector<Node>();
+
+    vector<Node> vec = {};
+
+    for (unsigned int idx = 0; idx < this->hashSize; ++idx)
+    {
+        Node *currentNode = this->nodeVec[idx];
+        if (currentNode == nullptr)
+            continue;
+
+        while (currentNode != nullptr)
+        {
+            vec.push_back(Node(currentNode->key, currentNode->value));
+            currentNode = currentNode->next;
+        }
+    }
+
+    return vec;
 }
 
 Node *Hash::insertNode(string key, string value)
@@ -57,7 +98,8 @@ string Hash::toString() const
     for (unsigned int idx = 0; idx < this->hashSize; ++idx)
     {
         Node *currentNode = this->nodeVec[idx];
-        if (currentNode == nullptr) continue;
+        if (currentNode == nullptr)
+            continue;
         while (currentNode != nullptr)
         {
             str.append(format("\"{}\": \"{}\", ", currentNode->key, currentNode->value));
@@ -140,7 +182,41 @@ int Hash::getAmount() const
     return this->nodeAmount;
 }
 
-int Hash::getHashSize() const
+int Hash::getSize() const
 {
     return this->hashSize;
+}
+
+void Hash::hashResize(size_t newSize)
+{
+    if (newSize == 0 || newSize == this->hashSize)
+        return;
+
+    Hash newHash(newSize);
+    auto elements = this->getElements();
+
+    for (const auto &element : elements)
+        newHash.setNode(element.key, element.value);
+
+    for (size_t i = 0; i < this->getSize(); ++i)
+    {
+        Node *currentNode = this->nodeVec[i];
+
+        while (currentNode != nullptr)
+        {
+            Node *next = currentNode->next;
+            delete currentNode;
+            currentNode = next;
+        }
+    }
+
+    delete[] this->nodeVec;
+
+    this->nodeVec = newHash.nodeVec;
+    this->hashSize = newHash.getSize();
+    this->nodeAmount = newHash.getAmount();
+
+    newHash.nodeVec = nullptr;
+    newHash.hashSize = 0;
+    newHash.nodeAmount = 0;
 }

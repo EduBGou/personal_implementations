@@ -31,6 +31,17 @@ int main()
     cout << "hash: " << hash->toString() << endl;
     
     hash->deleteNode("idade");
-    
+
     cout << "hash: " << hash->toString() << endl;
+
+    hash->setNode("idade", "18 anos");
+    hash->setNode("cep", "87654321");
+    hash->setNode("cpf", "123.456.789-00");
+    hash->setNode("end", "Rua da Amizade");
+
+    cout << "hash: " << hash->toString() << endl;
+
+    hash->hashResize(5);
+
+    cout << "resized: " << hash->toString() << endl;
 }
