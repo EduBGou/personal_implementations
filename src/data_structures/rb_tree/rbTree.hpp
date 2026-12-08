@@ -1,9 +1,6 @@
 #define RED 'R'
 #define BLACK 'B'
 
-#define LEFT 'L'
-#define RIGHT 'R'
-
 #include <iostream>
 #include <utility>
 
@@ -52,7 +49,7 @@ private:
     Node *nil = new Node();
     Node *root = nil;
 
-    void rotate_right(Node *child)
+    void rotateRight(Node *child)
     {
         auto grand = child->parent->parent;
         if (child->right != nil)
@@ -82,7 +79,7 @@ private:
         child->parent = grand;
     }
 
-    void rotate_left(Node *child)
+    void rotateLeft(Node *child)
     {
         auto grand = child->parent->parent;
         if (child->left != nil)
@@ -122,20 +119,17 @@ public:
         }
 
         auto parent = insertHelper(val, root);
-        assure_constraints(parent, val);
+        assureConstraints(parent, val);
     }
 
-    void assure_constraints(Node *parent, int val)
+    void assureConstraints(Node *parent, int val)
     {
-        if (parent == root)
+        if (parent == root || parent->c == BLACK)
             return;
 
         Node *grand = parent->parent;
-
-        if (parent->c == BLACK)
-            return;
-
         Node *uncle;
+
         if (parent == grand->left)
             uncle = grand->right;
         else
@@ -148,30 +142,22 @@ public:
             if (grand != root)
             {
                 grand->c = RED;
-                assure_constraints(grand, parent->val);
+                assureConstraints(grand, parent->val);
             }
+            return;
         }
 
         if (parent == grand->left)
         {
             if (val > parent->val)
-            {
-                rotate_left(parent->right);
-                rotate_right(parent->parent);
-            }
-            else
-                rotate_right(parent);
-
+                rotateLeft(parent->right);
+            rotateRight(parent->parent);
             return;
         }
 
         if (val < parent->val)
-        {
-            rotate_right(parent->left);
-            rotate_left(parent->parent);
-        }
-        else
-            rotate_left(parent);
+            rotateRight(parent->left);
+        rotateLeft(parent->parent);
     }
 
     Node *insertHelper(int val, Node *parent)
@@ -205,6 +191,7 @@ public:
 
     void printFromNode(Node *node, int level = 0)
     {
+        cout << "\033[0m";
         if (node == nil)
             return;
 
@@ -212,6 +199,9 @@ public:
 
         for (int i = 0; i < level; i++)
             cout << "    ";
+
+        if (node->c == RED)
+            cout << "\033[31m";
 
         cout << node->val << '\n';
 
