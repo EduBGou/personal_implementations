@@ -2,7 +2,6 @@
 #define BLACK 'B'
 
 #include <iostream>
-#include <utility>
 
 using namespace std;
 
@@ -109,6 +108,25 @@ private:
         child->parent = grand;
     }
 
+    void printFromNode(Node *node, int level = 0)
+    {
+        cout << "\033[0m";
+        if (node == nil)
+            return;
+
+        printFromNode(node->right, level + 1);
+
+        for (int i = 0; i < level; i++)
+            cout << "    ";
+
+        if (node->c == RED)
+            cout << "\033[31m";
+
+        cout << node->val << '\n';
+
+        printFromNode(node->left, level + 1);
+    }
+
 public:
     void insert(int val)
     {
@@ -184,27 +202,5 @@ public:
         throw __cpp_exceptions;
     }
 
-    void print()
-    {
-        printFromNode(this->root);
-    }
-
-    void printFromNode(Node *node, int level = 0)
-    {
-        cout << "\033[0m";
-        if (node == nil)
-            return;
-
-        printFromNode(node->right, level + 1);
-
-        for (int i = 0; i < level; i++)
-            cout << "    ";
-
-        if (node->c == RED)
-            cout << "\033[31m";
-
-        cout << node->val << '\n';
-
-        printFromNode(node->left, level + 1);
-    }
+    void print() { printFromNode(this->root); }
 };
